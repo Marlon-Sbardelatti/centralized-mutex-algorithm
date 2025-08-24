@@ -3,7 +3,6 @@ import time
 from typing import List
 from process import Process
 from threading import Thread
-import uuid
 from datetime import datetime
 
 
@@ -21,10 +20,13 @@ class CentralizedMutex:
             time.sleep(40)
 
     def create_process(self) -> None:
-        id = str(uuid.uuid4())
+        id = randint(100, 999)
+
+        while self.process_id_already_exists(id):
+            id = randint(100, 999)
+    
         process = Process(id=id)
         self.process_list.append(process)
-        self.create_timer = datetime.now()
         print(f"[+] Novo processo gerado: {process.id}. Processos vivos: {len(self.process_list)}")
 
         if self.coordinator:
@@ -56,3 +58,10 @@ class CentralizedMutex:
                 process.become_coordinator(self.process_list)
                 print(f"[!] Novo coordenador: {process.id}")
                 break
+      
+    def process_id_already_exists(self, id) -> bool:
+        for p in self.process_list:
+            if p.id == id:
+                return True
+        
+        return False

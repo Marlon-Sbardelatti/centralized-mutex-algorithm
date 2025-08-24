@@ -1,9 +1,9 @@
 from threading import Thread
-from random import randint, random
+from random import randint
 import time
 
 class Process:
-    def __init__(self, id: str) -> None:
+    def __init__(self, id: int) -> None:
         self.id = id
         self.coordinator: Process = None
         Thread(target=self.run_process).start()
@@ -28,7 +28,7 @@ class Process:
 
     def request_resource_access(self) -> None:
         if self.coordinator:
-            print(f"Processo {self.id} requisitou recurso...")
+            print(f"Processo {self.id} requisitou recurso")
             self.coordinator.receive_request(self)
 
     def process_resource(self) -> None:
@@ -37,7 +37,7 @@ class Process:
         self.free_resource()
 
     def free_resource(self):
-        print(f"Processo {self.id} liberou o recurso...")
+        print(f"Processo {self.id} liberou o recurso")
         self.coordinator.receive_ok()
 
     def become_coordinator(self, processes: list):
@@ -49,6 +49,8 @@ class Process:
     def allow_resource_access(self) -> None:
         self.accessing_resource = True
         next_process = self.queue.pop(0)
+        print(f"Acesso ao recurso concedido ao processo {next_process.id}.")
+        self.print_queue()
         next_process.process_resource()
 
     def receive_request(self, process):
@@ -60,3 +62,10 @@ class Process:
         self.accessing_resource = False
         if self.queue:
             self.allow_resource_access()
+            
+    def print_queue(self) -> None:
+        if self.queue:
+            ids = ", ".join(str(p.id) for p in self.queue)
+            print(f"Processos {ids} estao na fila.")
+        else:
+            print("A fila esta vazia.")
